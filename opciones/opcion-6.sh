@@ -12,7 +12,7 @@ echo "Espacio usado por usuarios en /home"
 for carpeta in /home/*; do
     if [ -d "$carpeta" ]; then
         user=${carpeta#/home/}
-        peso=$(du -sh "$carpeta" | awk '{print $1}')
+        peso=$(du -sh "$carpeta" | cut -f1)
         echo -e "$user\t\t$peso"
     fi
 done
