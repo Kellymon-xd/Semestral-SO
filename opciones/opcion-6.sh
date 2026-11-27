@@ -1,25 +1,21 @@
 #!/bin/bash
 
-if [ $(id -u) -ne 0 ]; then
-    echo "Error: Debes ejecutar el script con sudo"
-    exit 1
-fi
-
 calcular_Espacio() {
-echo "................................................"
-echo "Espacio usado por usuarios en /home"
+    local carpeta usuario peso
 
-for carpeta in /home/*; do
-    if [ -d "$carpeta" ]; then
-        user=${carpeta#/home/}
-        peso=$(du -sh "$carpeta" | cut -f1)
-        echo -e "$user\t\t$peso"
-    fi
-done
+    echo "................................................"
+    echo "      ESPACIO EN DIRECTORIOS PERSONALES"
+    echo "................................................"
 
-total=$(du -sh /home | cut -f1)
-echo "................................................"
-echo "Total de espacio usado en /home: $(du -sh /home | cut -f1)"
+    for carpeta in /home/*; do
+        [ -d "$carpeta" ] || continue
+        usuario="${carpeta##*/}"
+        if peso="$(du -sh "$carpeta" 2>/dev/null | cut -f1)" && [ -n "$peso" ]; then
+            printf '%s: %s\n' "$usuario" "$peso"
+        else
+            printf '%s: no disponible (permisos insuficientes)\n' "$usuario"
+        fi
+    done
+
+    echo "................................................"
 }
-
-calcular_Espacio

@@ -1,38 +1,17 @@
 #!/bin/bash
 
-mostrar_recursos(){
+mostrar_recursos() {
+    local cpu ram procesos
 
-cpu=0
-ram=0
+    cpu="$(ps -eo %cpu --no-headers | awk '{s += $1} END {printf "%.1f", s + 0}')"
+    ram="$(free -m | awk '/^Mem:/ {printf "%.1f", ($3 / $2) * 100}')"
+    procesos="$(ps -e --no-headers | wc -l)"
 
-for x in $(ps -eo %cpu --no-headers)
-do
-    cpu=$(echo "$cpu + $x" | bc)
-done
-
-for x in $(ps -eo %mem --no-headers)
-do
-    ram=$(echo "$ram + $x" | bc)
-done
-
-procesos=$(ps -e --no-headers | wc -l)
-
-echo "CPU: $cpu %"
-echo "RAM: $ram %"
-echo "Procesos: $procesos"
-
+    echo "................................................"
+    echo "          RECURSOS DEL SISTEMA"
+    echo "................................................"
+    echo "CPU de procesos (suma): $cpu %"
+    echo "RAM utilizada: $ram %"
+    echo "Procesos activos: $procesos"
+    echo "................................................"
 }
-
-while true
-do
-    clear
-    
-    echo "..................................."
-    echo "  MONITOR DE RECURSOS DEL SISTEMA"
-    echo "..................................."
-
-    mostrar_recursos
-
-    sleep 2
-
-done

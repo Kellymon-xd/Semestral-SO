@@ -9,6 +9,7 @@ source "$BASE/opciones/opcion-3-4.sh" || exit 1
 source "$BASE/opciones/opcion-5.sh" || exit 1
 source "$BASE/opciones/opcion-6.sh" || exit 1
 source "$BASE/opciones/opcion-7.sh" || exit 1
+source "$BASE/opciones/monitor.sh" || exit 1
 
 mkdir -p "$BASE/logs" "$BASE/reportes" || exit 1
 
@@ -78,15 +79,12 @@ mostrar_menu() {
     echo "................................................"
 }
 
-while true
-do
+while true; do
     clear
-
     mostrar_panel
     mostrar_menu
 
     read -r -t 10 -p "Escriba el numero de la opción a ejecutar: " opcion
-
     estado=$?
 
     if (( estado > 128 )); then

@@ -1,28 +1,64 @@
 #!/bin/bash
-#Opcion 3 para cerrar sesiones automaticamente de sesiones inactivas despues de 30 minutos
+
 cerrar_sesion30() {
-    local limite="${LIMITE:-1800}"
-    local id uid usuario resto hora_inicio inicio_seg ahora_seg duracion
+    local limite_min="${LIMITE:-30}"
+    local id uid usuario resto idle desde uptime_s inactivo_s encontrados=0
 
-    loginctl list-sessions --no-legend | while read -r id uid usuario resto; do
+    echo "................................................"
+    echo "       COMPROBAR SESIONES INACTIVAS"
+    echo "................................................"
 
-        if [ "$uid" -lt 1000 ] || [ "$uid" -ge 65534 ]; then
-            continue
+    if ! command -v loginctl >/dev/null 2>&1; then
+        echo "loginctl no está disponible en este sistema."
+        return 1
+    fi
+
+    if [[ ! "$limite_min" =~ ^[0-9]+$ ]]; then
+        echo "Límite de inactividad inválido."
+        return 1
+    fi
+
+    if [[ "${CERRAR_SESIONES:-0}" != 1 ]]; then
+        echo "Modo de comprobación: no se cerrará ninguna sesión."
+    fi
+
+    uptime_s="$(cut -d. -f1 /proc/uptime)"
+
+    while read -r id uid usuario resto; do
+        [[ "$uid" =~ ^[0-9]+$ ]] || continue
+        (( uid >= 1000 && uid < 65534 )) || continue
+        [[ "$id" == "${XDG_SESSION_ID:-}" ]] && continue
+
+        idle="$(loginctl show-session "$id" -p IdleHint --value 2>/dev/null)"
+        desde="$(loginctl show-session "$id" -p IdleSinceHintMonotonic --value 2>/dev/null)"
+
+        if [[ "$idle" == yes && "$desde" =~ ^[0-9]+$ && "$desde" -gt 0 ]]; then
+            inactivo_s=$((uptime_s - desde / 1000000))
+            if (( inactivo_s >= limite_min * 60 )); then
+                encontrados=$((encontrados + 1))
+                echo "Sesión $id | Usuario: $usuario | Inactiva: $((inactivo_s / 60)) minutos"
+                if [[ "${CERRAR_SESIONES:-0}" == 1 ]]; then
+                    if ! read -r -p "¿Cerrar esta sesión? (si/no): " respuesta </dev/tty; then
+                        respuesta=no
+                    fi
+                    if [[ "$respuesta" == si ]]; then
+                        loginctl terminate-session "$id" || echo "No se pudo cerrar la sesión $id."
+                    fi
+                fi
+            fi
         fi
+    done < <(loginctl list-sessions --no-legend 2>/dev/null)
 
-        hora_inicio=$(loginctl show-session "$id" -p Timestamp --value)
-        inicio_seg=$(date -d "$hora_inicio" +%s)
-        ahora_seg=$(date +%s)
-        duracion=$((ahora_seg - inicio_seg))
-
-        if [ "$duracion" -gt "$limite" ]; then
-            echo "Cerrando sesión $id de $usuario ($duracion s)"
-            loginctl terminate-session "$id"
-        fi
-    done
+    if (( encontrados == 0 )); then
+        echo "No se detectaron sesiones que superen el límite de $limite_min minutos."
+    fi
+    echo "................................................"
 }
-#Opcion 4 filtrado automatico de sesiones de usuarios reales
+
 usuarios_reales() {
-    awk -F: '$3 >= 1000 && $3 < 65534 { print $1 }' /etc/passwd
+    echo "................................................"
+    echo "              USUARIOS REALES"
+    echo "................................................"
+    awk -F: '$3 >= 1000 && $3 < 65534 { printf "Usuario: %s | UID: %s\n", $1, $3 }' /etc/passwd
+    echo "................................................"
 }
-
