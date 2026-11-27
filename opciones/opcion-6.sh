@@ -5,7 +5,7 @@ if [ $(id -u) -ne 0 ]; then
     exit 1
 fi
 
-calcularEspacio() {
+calcular_Espacio() {
 echo "................................................"
 echo "Espacio usado por usuarios en /home"
 
@@ -22,4 +22,4 @@ echo "................................................"
 echo "Total de espacio usado en /home: $(du -sh /home | cut -f1)"
 }
 
-calcularEspacio
+calcular_Espacio
