@@ -27,9 +27,9 @@ while true
 do
     clear
     
-    echo "-----------------------------------"
+    echo "..................................."
     echo "  MONITOR DE RECURSOS DEL SISTEMA"
-    echo "-----------------------------------"
+    echo "..................................."
 
     mostrar_recursos
 
