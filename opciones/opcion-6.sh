@@ -6,8 +6,8 @@ if [ $(id -u) -ne 0 ]; then
 fi
 
 calcularEspacio() {
-echo "Espacio usado por usuarios en /home"
 echo "................................................"
+echo "Espacio usado por usuarios en /home"
 
 for carpeta in /home/*; do
     if [ -d "$carpeta" ]; then
