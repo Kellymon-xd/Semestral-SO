@@ -7,6 +7,7 @@ fi
 
 calcularEspacio() {
 echo "Espacio usado por usuarios en /home"
+echo "................................................"
 
 for carpeta in /home/*; do
     if [ -d "$carpeta" ]; then
@@ -17,6 +18,7 @@ for carpeta in /home/*; do
 done
 
 total=$(du -sh /home | cut -f1)
+echo "................................................"
 echo "Total de espacio usado en /home: $(du -sh /home | cut -f1)"
 }
 
