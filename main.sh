@@ -5,7 +5,6 @@ BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 1
 source "$BASE/config.sh" || exit 1
 source "$BASE/opciones/opcion-1.sh" || exit 1
 source "$BASE/opciones/opcion-2.sh" || exit 1
-source "$BASE/opciones/opcion-3.sh" || exit 1
 source "$BASE/opciones/opcion-3-4.sh" || exit 1
 source "$BASE/opciones/opcion-5.sh" || exit 1
 source "$BASE/opciones/opcion-6.sh" || exit 1
@@ -100,11 +99,11 @@ do
 
     case "$opcion" in
         1) detect_usr_conected ;;
-        2) detectar_accesos ;;
-        3) cerrar_inactivas ;;
+        2) detectar_Conexiones ;;
+        3) cerrar_sesion30 ;;
         4) usuarios_reales ;;
         5) mostrar_recursos ;;
-        6) espacio_personal ;;
+        6) calcular_Espacio ;;
         7) generar_reporte ;;
         8) cat "$BITACORA" ;;
         0) echo "Cerrando monitor..."; break ;;
