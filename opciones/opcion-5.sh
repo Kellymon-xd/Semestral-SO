@@ -31,7 +31,7 @@ do
     echo "  MONITOR DE RECURSOS DEL SISTEMA"
     echo "-----------------------------------"
 
-    mostrar
+    mostrar_recursos
 
     sleep 2
 
